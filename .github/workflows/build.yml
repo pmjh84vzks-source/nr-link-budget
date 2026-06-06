@@ -1,0 +1,75 @@
+name: Build Executables
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller pillow matplotlib numpy
+
+      - name: Build Windows EXE
+        run: |
+          python -m PyInstaller nr_link_budget.py `
+            --name=NR_LinkBudget `
+            --onefile `
+            --windowed `
+            --icon="assets/icon.ico" `
+            --add-data "assets;assets" `
+            --hidden-import=PIL._tkinter_finder `
+            --hidden-import=matplotlib.backends.backend_tkagg `
+            --clean
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NR_LinkBudget-Windows
+          path: dist/NR_LinkBudget.exe
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller pillow matplotlib numpy
+
+      - name: Build macOS APP
+        run: |
+          python -m PyInstaller nr_link_budget.py \
+            --name=NR_LinkBudget \
+            --windowed \
+            --add-data "assets:assets" \
+            --hidden-import=PIL._tkinter_finder \
+            --hidden-import=matplotlib.backends.backend_tkagg \
+            --clean
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NR_LinkBudget-macOS
+          path: dist/NR_LinkBudget.app
