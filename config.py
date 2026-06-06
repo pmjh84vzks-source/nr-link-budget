@@ -470,11 +470,23 @@ DEFAULT_PARAMS = {
 # ============================================================
 
 import os
+import sys
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+def _resolve_base_dir():
+    """Resolve application base directory, supporting both normal Python and PyInstaller frozen builds."""
+    if getattr(sys, "frozen", False):
+        # PyInstaller (onefile or onedir): resources are unpacked next to sys.executable / sys._MEIPASS
+        if hasattr(sys, "_MEIPASS"):
+            return sys._MEIPASS
+        return os.path.dirname(os.path.abspath(sys.executable))
+    return os.path.dirname(os.path.abspath(__file__))
+
+
+BASE_DIR = _resolve_base_dir()
 ASSETS_DIR = os.path.join(BASE_DIR, "assets")
 PAIMON_IMAGE_PATH = os.path.join(ASSETS_DIR, "paimon.png")
 ICON_PATH = os.path.join(ASSETS_DIR, "icon.ico")
 
-# Create assets directory if not exists
+# Create assets directory if not exists (only needed in non-frozen dev mode)
 os.makedirs(ASSETS_DIR, exist_ok=True)
